@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ColdCraft AI - Cold Emails That Convert</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+const { useState } = React;
+
+const ColdEmailGenerator = () => {
+  const [step, setStep] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    yourName: '',
+    yourCompany: '',
+    yourProduct: '',
+    targetRole: '',
+    targetCompany: '',
+    painPoint: '',
+    tone: 'professional'
+  });
+  const [generatedEmails, setGeneratedEmails] = useState([]);
+  const [copied, setCopied] = useState(null);
+
+  const tones = [
+    { id: 'professional', label: 'Professional', icon: '👔' },
+    { id: 'friendly', label: 'Friendly', icon: '😊' },
+    { id: 'bold', label: 'Bold', icon: '🔥' },
+    { id: 'curious', label: 'Curious', icon: '🤔' }
+  ];
+
+  const handleInputChange = (field, value) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const generateEmails = async () => {
+    setLoading(true);
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    const company = formData.targetCompany || 'your company';
+    
+    const templates = [
+      {
+        id: 1,
+        subject: `Quick question about ${company}'s ${formData.painPoint}`,
+        body: `Hi there,
+
+I noticed ${company} is scaling rapidly - congrats on the growth!
+
+I'm ${formData.yourName} from ${formData.yourCompany}. We help companies like yours solve ${formData.painPoint} with ${formData.yourProduct}.
+
+Would you be open to a 15-minute call this week to see if we might be a fit?
+
+Best,
+${formData.yourName}`,
+        style: 'Direct & Concise'
+      },
+      {
+        id: 2,
+        subject: `${formData.targetRole}s + ${formData.yourCompany}?`,
+        body: `Hey!
+
+Random question - how are you currently handling ${formData.painPoint} at ${company}?
+
+I ask because we just helped [Similar Company] reduce their time spent on this by 40% using ${formData.yourProduct}.
+
+If you're curious, I'd love to share how - no pitch, just insights.
+
+Cheers,
+${formData.yourName}
+${formData.yourCompany}`,
+        style: 'Curiosity-Driven'
+      },
+      {
+        id: 3,
+        subject: `Idea for ${company}`,
+        body: `Hi,
+
+I've been following ${company}'s journey and had a thought about ${formData.painPoint}.
+
+At ${formData.yourCompany}, we built ${formData.yourProduct} specifically for teams facing this challenge.
+
+Worth a conversation? I promise to keep it brief and valuable.
+
+${formData.yourName}`,
+        style: 'Value-First'
+      }
+    ];
+
+    setGeneratedEmails(templates);
+    setLoading(false);
+    setStep(3);
+  };
+
+  const copyToClipboard = (text, id) => {
+    navigator.clipboard.writeText(text);
+    setCopied(id);
+    setTimeout(() => setCopied(null), 2000);
+  };
+
+  const isStep1Valid = formData.yourName && formData.yourCompany && formData.yourProduct;
+  const isStep2Valid = formData.targetRole && formData.painPoint;
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950">
+      <header className="border-b border-slate-800/50 backdrop-blur-sm bg-slate-900/50 sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-xl">⚡</div>
+            <div>
+              <h1 className="text-lg font-bold text-white">ColdCraft AI</h1>
+              <p className="text-xs text-slate-500">Emails that convert</p>
+            </div>
+          </div>
+          <button className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-lg transition-all">Upgrade $29/mo</button>
+        </div>
+      </header>
+
+      <main className="max-w-2xl mx-auto px-4 py-8">
+        <div className="flex items-center justify-center gap-3 mb-10">
+          {[1, 2, 3].map((s) => (
+            <div key={s} className="flex items-center gap-3">
+              <div className={`w-9 h-9 rounded-full flex items-center justify-center font-semibold text-sm transition-all ${step >= s ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-500'}`}>
+                {step > s ? '✓' : s}
+              </div>
+              {s < 3 && <div className={`w-12 h-1 rounded ${step > s ? 'bg-indigo-600' : 'bg-slate-800'}`} />}
+            </div>
+          ))}
+        </div>
+
+        {step === 1 && (
+          <div className="space-y-6">
+            <div className="text-center">
+              <h2 className="text-2xl font-bold text-white mb-2">About You</h2>
+              <p className="text-slate-400 text-sm">Tell us about your company</p>
+            </div>
+            <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 space-y-5">
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-2">Your Name</label>
+                <input type="text" value={formData.yourName} onChange={(e) => handleInputChange('yourName', e.target.value)} placeholder="John Smith" className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-2">Company Name</label>
+                <input type="text" value={formData.yourCompany} onChange={(e) => handleInputChange('yourCompany', e.target.value)} placeholder="TechFlow" className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-2">What do you sell?</label>
+                <textarea value={formData.yourProduct} onChange={(e) => handleInputChange('yourProduct', e.target.value)} placeholder="AI-powered CRM that automates follow-ups..." rows={2} className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 resize-none" />
+              </div>
+            </div>
+            <button onClick={() => setStep(2)} disabled={!isStep1Valid} className={`w-full py-3 rounded-xl font-semibold transition-all ${isStep1Valid ? 'bg-indigo-600 hover:bg-indigo-500 text-white' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}>Next →</button>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="space-y-6">
+            <div className="text-center">
+              <h2 className="text-2xl font-bold text-white mb-2">Your Target</h2>
+              <p className="text-slate-400 text-sm">Describe your ideal customer</p>
+            </div>
+            <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 space-y-5">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Target Role</label>
+                  <input type="text" value={formData.targetRole} onChange={(e) => handleInputChange('targetRole', e.target.value)} placeholder="Head of Sales" className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Company (optional)</label>
+                  <input type="text" value={formData.targetCompany} onChange={(e) => handleInputChange('targetCompany', e.target.value)} placeholder="Acme Inc" className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-2">Pain Point You Solve</label>
+                <textarea value={formData.painPoint} onChange={(e) => handleInputChange('painPoint', e.target.value)} placeholder="Manual follow-ups, losing deals..." rows={2} className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 resize-none" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-3">Tone</label>
+                <div className="grid grid-cols-4 gap-2">
+                  {tones.map((tone) => (
+                    <button key={tone.id} onClick={() => handleInputChange('tone', tone.id)} className={`p-3 rounded-xl border transition-all ${formData.tone === tone.id ? 'border-indigo-500 bg-indigo-500/20 text-white' : 'border-slate-700 bg-slate-800/30 text-slate-400 hover:border-slate-600'}`}>
+                      <span className="text-xl block">{tone.icon}</span>
+                      <span className="text-xs">{tone.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div className="flex gap-3">
+              <button onClick={() => setStep(1)} className="flex-1 py-3 rounded-xl font-semibold bg-slate-800 hover:bg-slate-700 text-white">← Back</button>
+              <button onClick={generateEmails} disabled={!isStep2Valid || loading} className={`flex-1 py-3 rounded-xl font-semibold transition-all flex items-center justify-center gap-2 ${isStep2Valid && !loading ? 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}>
+                {loading ? <span className="animate-pulse">Generating...</span> : <>⚡ Generate</>}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 3 && (
+          <div className="space-y-6">
+            <div className="text-center">
+              <h2 className="text-2xl font-bold text-white mb-2">Your Emails 🎉</h2>
+              <p className="text-slate-400 text-sm">Pick your favorite and copy it</p>
+            </div>
+            <div className="space-y-4">
+              {generatedEmails.map((email) => (
+                <div key={email.id} className="bg-slate-900/50 border border-slate-800 rounded-2xl overflow-hidden">
+                  <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                    <span className="px-3 py-1 bg-indigo-500/20 text-indigo-400 text-xs font-medium rounded-full">{email.style}</span>
+                    <button onClick={() => copyToClipboard(`Subject: ${email.subject}\n\n${email.body}`, email.id)} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${copied === email.id ? 'bg-green-500/20 text-green-400' : 'bg-slate-800 hover:bg-slate-700 text-white'}`}>
+                      {copied === email.id ? '✓ Copied!' : '📋 Copy'}
+                    </button>
+                  </div>
+                  <div className="p-4">
+                    <p className="text-slate-500 text-xs mb-1">Subject:</p>
+                    <p className="text-white font-medium text-sm mb-3">{email.subject}</p>
+                    <div className="bg-slate-800/50 rounded-xl p-3">
+                      <pre className="text-slate-300 whitespace-pre-wrap font-sans text-xs leading-relaxed">{email.body}</pre>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <button onClick={() => { setStep(1); setGeneratedEmails([]); }} className="w-full py-3 rounded-xl font-semibold bg-slate-800 hover:bg-slate-700 text-white">Create New</button>
+            <div className="bg-gradient-to-r from-indigo-600/20 to-purple-600/20 border border-indigo-500/30 rounded-2xl p-6 text-center">
+              <h3 className="text-lg font-bold text-white mb-2">Want More?</h3>
+              <p className="text-slate-400 text-sm mb-4">Unlimited generations, A/B testing & analytics</p>
+              <button className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold rounded-xl text-sm">Upgrade to Pro - $29/mo</button>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<ColdEmailGenerator />);
+    </script>
+</body>
+</html>
